@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Studio Pro — Create Own &amp; AI Create</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Fonts & Stylesheets -->
+    <link rel="stylesheet" href="./assets/fonts/fonts.css">
+    <link rel="stylesheet" href="./css/theme.css">
+    <link rel="stylesheet" href="./css/studio.css">
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/brand-logo.svg">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                    },
+                    colors: {
+                        canvas: '#f6f5f1',
+                        surface: '#ffffff',
+                        borderline: '#e6e4dd',
+                        ink: '#161614',
+                        muted: '#5c5c56',
+                        accent: '#1d4ed8'
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f6f5f1] text-[#161614] selection:bg-[#1d4ed8]/15 selection:text-[#1d4ed8]">
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" role="status" aria-live="polite"
+         class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#161614] text-white text-xs sm:text-sm font-medium shadow-lg">
+        <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toast-message">Ready</span>
+    </div>
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#f6f5f1]/90 backdrop-blur-md border-b border-[#e6e4dd]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" id="bw-theme-toggle" aria-pressed="false" title="Toggle Black & White Theme"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#e6e4dd] hover:border-[#161614] text-xs font-bold text-[#161614] transition-all shrink-0">
+                    <span id="bw-theme-swatch" class="w-3.5 h-3.5 rounded-full border border-[#161614] bg-white inline-block"></span>
+                    <span id="bw-theme-label">B&amp;W</span>
+                </button>
+                <div class="w-9 h-9 rounded-xl bg-[#1d4ed8] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <img src="./assets/icons/brand-logo.svg" alt="QR Studio Logo" class="w-5 h-5 invert">
+                </div>
+                <div class="truncate">
+                    <div class="text-sm sm:text-base font-extrabold tracking-tight text-[#161614] leading-tight">QR Studio Pro</div>
+                    <div class="text-[11px] text-[#5c5c56] hidden sm:block leading-tight">Precision Payload, IBAN &amp; AI Matrix Generator</div>
+                </div>
+            </div>
+
+            <nav aria-label="Primary Workspace Tabs" class="flex items-center gap-1 bg-[#ffffff] p-1 rounded-2xl border border-[#e6e4dd] shrink-0">
+                <button type="button" id="tab-btn-payloads" data-tab="payloads"
+                        class="primary-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1d4ed8] text-white transition-all">
+                    Create Own
+                </button>
+                <button type="button" id="tab-btn-ai" data-tab="ai"
+                        class="primary-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#5c5c56] hover:text-[#161614] transition-all">
+                    AI Create
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- TAB 1: Create Own -->
+        <section id="panel-payloads" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="studio-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h1 class="text-base sm:text-lg font-bold text-[#161614]">Create Own QR Code</h1>
+                            <p class="text-xs text-[#5c5c56]">Choose a format starter, edit helper fields, or write any custom payload directly</p>
+                        </div>
+                        <div class="w-full sm:w-56">
+                            <label for="starter-select" class="sr-only">Format Starter</label>
+                            <select id="starter-select"
+                                    class="w-full px-3 py-2 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd] focus:bg-white focus:border-[#1d4ed8] focus:outline-none text-xs font-semibold text-[#161614]"></select>
+                        </div>
+                    </div>
+
+                    <div id="starter-chips" class="flex flex-wrap gap-1.5 mb-5"></div>
+
+                    <div class="pt-4 border-t border-[#e6e4dd]">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span id="starter-helper-title" class="text-xs font-bold uppercase tracking-wider text-[#5c5c56]">Custom / Plain Text Fields</span>
+                            <button type="button" id="apply-starter-template-btn"
+                                    class="text-xs font-semibold text-[#1d4ed8] hover:underline transition-colors">
+                                Reset Starter Template
+                            </button>
+                        </div>
+                        <div id="starter-helper-fields" class="space-y-3.5"></div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-[#e6e4dd]">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="custom-payload-editor" class="text-xs font-bold text-[#161614]">Custom Payload</label>
+                            <span id="payload-byte-count" class="text-[11px] font-mono text-[#5c5c56]">0 bytes</span>
+                        </div>
+                        <textarea id="custom-payload-editor" rows="4"
+                                  placeholder="Type or paste any custom text, URL, Wi-Fi string, IBAN, vCard, JSON, or raw payload..."
+                                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd] focus:bg-white focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/15 focus:outline-none font-mono text-xs text-[#161614] leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="mt-4">
+                        <label for="qr-caption-input" class="block text-xs font-semibold text-[#161614] mb-1.5">
+                            Optional Caption / Label <span class="text-[#5c5c56] font-normal">(Rendered beneath QR on canvas and SVG export)</span>
+                        </label>
+                        <input type="text" id="qr-caption-input" maxlength="80"
+                               placeholder="e.g., Scan for IBAN Payment, Wi-Fi or Portfolio"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd] focus:bg-white focus:border-[#1d4ed8] focus:outline-none text-sm text-[#161614]">
+                    </div>
+                </div>
+
+                <!-- Visual Styling Controls -->
+                <div class="studio-card rounded-3xl p-5 sm:p-6 space-y-5">
+                    <div class="flex items-center justify-between pb-3 border-b border-[#e6e4dd]">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-[#161614]">Visual Styling</h2>
+                            <p class="text-xs text-[#5c5c56]">Curated color presets, colors, module shape, center logo, error correction, and size</p>
+                        </div>
+                        <button type="button" id="reset-customization-btn"
+                                class="text-xs font-semibold text-[#5c5c56] hover:text-[#1d4ed8] transition-colors">
+                            Reset Default
+                        </button>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-semibold text-[#161614] mb-2">Curated Color Presets</span>
+                        <div id="color-presets-row" class="flex flex-wrap gap-2">
+                            <button type="button" data-fg="#161614" data-bg="#ffffff"
+                                    class="preset-swatch inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#e6e4dd] bg-[#f6f5f1]/60 hover:border-[#1d4ed8] text-xs font-semibold text-[#161614] transition-colors">
+                                <span class="w-3.5 h-3.5 rounded-full bg-[#161614] border border-[#e6e4dd]"></span>
+                                Editorial Ink
+                            </button>
+                            <button type="button" data-fg="#1d4ed8" data-bg="#eff6ff"
+                                    class="preset-swatch inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#e6e4dd] bg-[#f6f5f1]/60 hover:border-[#1d4ed8] text-xs font-semibold text-[#161614] transition-colors">
+                                <span class="w-3.5 h-3.5 rounded-full bg-[#1d4ed8] border border-blue-200"></span>
+                                Cobalt Studio
+                            </button>
+                            <button type="button" data-fg="#14532d" data-bg="#f0fdf4"
+                                    class="preset-swatch inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#e6e4dd] bg-[#f6f5f1]/60 hover:border-[#1d4ed8] text-xs font-semibold text-[#161614] transition-colors">
+                                <span class="w-3.5 h-3.5 rounded-full bg-[#14532d] border border-emerald-200"></span>
+                                Forest Pine
+                            </button>
+                            <button type="button" data-fg="#7c2d12" data-bg="#fff7ed"
+                                    class="preset-swatch inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#e6e4dd] bg-[#f6f5f1]/60 hover:border-[#1d4ed8] text-xs font-semibold text-[#161614] transition-colors">
+                                <span class="w-3.5 h-3.5 rounded-full bg-[#7c2d12] border border-orange-200"></span>
+                                Terracotta Warm
+                            </button>
+                            <button type="button" data-fg="#ffffff" data-bg="#161614"
+                                    class="preset-swatch inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#e6e4dd] bg-[#f6f5f1]/60 hover:border-[#1d4ed8] text-xs font-semibold text-[#161614] transition-colors">
+                                <span class="w-3.5 h-3.5 rounded-full bg-[#161614] ring-1 ring-inset ring-white/70"></span>
+                                Obsidian Invert
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="fg-color-picker" class="block text-xs font-semibold text-[#161614] mb-1.5">Foreground Color</label>
+                            <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd]">
+                                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <input type="color" id="fg-color-picker" value="#161614" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent shrink-0">
+                                    <input type="text" id="fg-color-hex" value="#161614" maxlength="7" aria-label="Foreground color hex"
+                                           class="w-full bg-transparent text-xs font-mono font-semibold uppercase text-[#161614] focus:outline-none">
+                                </div>
+                                <span id="fg-hex-badge" class="px-2 py-0.5 rounded-md bg-white border border-[#e6e4dd] font-mono text-[10px] font-semibold text-[#5c5c56] shrink-0">#161614</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="bg-color-picker" class="block text-xs font-semibold text-[#161614] mb-1.5">Background Color</label>
+                            <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd]">
+                                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <input type="color" id="bg-color-picker" value="#ffffff" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent shrink-0">
+                                    <input type="text" id="bg-color-hex" value="#ffffff" maxlength="7" aria-label="Background color hex"
+                                           class="w-full bg-transparent text-xs font-mono font-semibold uppercase text-[#161614] focus:outline-none">
+                                </div>
+                                <span id="bg-hex-badge" class="px-2 py-0.5 rounded-md bg-white border border-[#e6e4dd] font-mono text-[10px] font-semibold text-[#5c5c56] shrink-0">#FFFFFF</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-semibold text-[#161614] mb-2">Module Style</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-shape="square" class="shape-btn py-2 px-3 rounded-xl text-xs font-semibold border bg-[#1d4ed8] text-white border-[#1d4ed8] transition-colors">Square</button>
+                            <button type="button" data-shape="dots" class="shape-btn py-2 px-3 rounded-xl text-xs font-semibold border bg-[#f6f5f1] hover:bg-[#efede6] text-[#161614] border-[#e6e4dd] transition-colors">Rounded Dots</button>
+                            <button type="button" data-shape="soft" class="shape-btn py-2 px-3 rounded-xl text-xs font-semibold border bg-[#f6f5f1] hover:bg-[#efede6] text-[#161614] border-[#e6e4dd] transition-colors">Soft Rounded</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="center-logo-input" class="text-xs font-semibold text-[#161614]">Center Logo</label>
+                            <button type="button" id="clear-logo-btn" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hidden">Clear Logo</button>
+                        </div>
+                        <label class="cursor-pointer flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-dashed border-[#d6d3c9] hover:border-[#1d4ed8] bg-[#f6f5f1] hover:bg-blue-50/40 text-xs font-medium text-[#161614] transition-colors">
+                            <span id="center-logo-label" class="truncate text-[#5c5c56]">Upload center logo image (PNG, JPG, SVG)</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-[#e6e4dd] text-[11px] font-semibold text-[#161614] shrink-0">Choose File</span>
+                            <input type="file" id="center-logo-input" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ecc-select" class="block text-xs font-semibold text-[#161614] mb-1.5">Error Correction</label>
+                            <select id="ecc-select"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd] focus:bg-white focus:border-[#1d4ed8] focus:outline-none text-xs font-semibold text-[#161614]">
+                                <option value="L">L — Low (~7% recovery)</option>
+                                <option value="M" selected>M — Medium (~15% recovery)</option>
+                                <option value="Q">Q — Quartile (~25% recovery)</option>
+                                <option value="H">H — High (~30% recovery, best with logo)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="resolution-range" class="text-xs font-semibold text-[#161614]">Export Size</label>
+                                <span id="resolution-value-label" class="text-xs font-mono font-bold text-[#1d4ed8]">512px</span>
+                            </div>
+                            <input type="range" id="resolution-range" min="300" max="1024" step="2" value="512"
+                                   class="w-full accent-[#1d4ed8] cursor-pointer mt-2">
+                            <div class="flex justify-between text-[10px] font-mono text-[#5c5c56] mt-0.5">
+                                <span>300px</span>
+                                <span>662px</span>
+                                <span>1024px</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Sticky Live Preview Card -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24">
+                <div class="studio-card rounded-3xl p-5 sm:p-7 flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8] flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#1d4ed8]"></span>
+                            Live Preview
+                        </span>
+                        <span id="payloads-matrix-pill" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#f6f5f1] border border-[#e6e4dd] text-[#5c5c56]">v1 • 21×21</span>
+                    </div>
+
+                    <div class="w-full max-w-[320px] rounded-2xl p-4 checker-surface border border-[#e6e4dd] flex flex-col items-center justify-center mb-5">
+                        <canvas id="payloads-qr-canvas" class="max-w-full rounded-xl bg-white border border-[#e6e4dd]/70"></canvas>
+                    </div>
+
+                    <div class="w-full mb-5">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <button type="button" id="payloads-raw-toggle" aria-expanded="true"
+                                    class="font-semibold text-[#161614] hover:text-[#1d4ed8] inline-flex items-center gap-1.5 transition-colors">
+                                <span>Raw Payload</span>
+                                <span id="payloads-raw-caret" class="text-[10px] text-[#5c5c56]">▾</span>
+                            </button>
+                            <button type="button" id="payloads-copy-btn" class="font-semibold text-[#1d4ed8] hover:underline transition-colors">Copy Payload</button>
+                        </div>
+                        <div id="payloads-raw-drawer">
+                            <pre id="payloads-raw-output" class="w-full p-3 rounded-xl bg-[#161614] text-[#f6f5f1] font-mono text-[11px] max-h-24 overflow-y-auto whitespace-pre-wrap break-all leading-relaxed"></pre>
+                        </div>
+                    </div>
+
+                    <div class="w-full grid grid-cols-2 gap-3">
+                        <button type="button" id="payloads-download-png"
+                                class="py-3 px-4 rounded-xl bg-[#1d4ed8] hover:bg-blue-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-all">
+                            <span>Download PNG</span>
+                        </button>
+                        <button type="button" id="payloads-download-svg"
+                                class="py-3 px-4 rounded-xl bg-[#ffffff] hover:bg-[#f6f5f1] text-[#161614] font-bold text-xs sm:text-sm border border-[#e6e4dd] flex items-center justify-center gap-2 active:scale-[0.99] transition-all">
+                            <span>Download SVG</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: AI Create -->
+        <section id="panel-ai" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="studio-card rounded-3xl p-5 sm:p-6">
+                    <div class="mb-4">
+                        <h1 class="text-base sm:text-lg font-bold text-[#161614]">AI Create</h1>
+                    </div>
+
+                    <div class="space-y-3">
+                        <textarea id="ai-prompt-textarea" rows="3"
+                                  placeholder="e.g., Guest Wi-Fi named StudioGuest with password LetMeIn2026, or IBAN PK36MEZN0001234567890123..."
+                                  class="w-full px-4 py-3 rounded-2xl bg-[#f6f5f1] border border-[#e6e4dd] focus:bg-white focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/15 focus:outline-none text-sm text-[#161614] placeholder:text-[#5c5c56]/70"></textarea>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p class="text-xs text-[#5c5c56]">
+                                Detected Format: <strong id="ai-matched-type-label" class="text-[#1d4ed8]">Custom / Plain Text</strong>
+                            </p>
+                            <button type="button" id="ai-create-btn"
+                                    class="px-5 py-2.5 rounded-xl bg-[#1d4ed8] hover:bg-blue-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-all shrink-0">
+                                <span id="ai-create-btn-text">Generate with AI</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3.5 border-t border-[#e6e4dd]">
+                        <span class="block text-[11px] font-semibold text-[#5c5c56] mb-2">Sample Prompts:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-prompt="Wi-Fi network StudioFiber_5G with password OpenStudio2026"
+                                    class="sample-chip text-xs px-3 py-1.5 rounded-xl bg-[#f6f5f1] hover:bg-blue-50 hover:text-[#1d4ed8] border border-[#e6e4dd] text-[#161614] font-medium transition-colors">Wi-Fi Network</button>
+                            <button type="button" data-prompt="vCard contact for Maya Lin, phone +14155550199, email maya@northstar.io, company Northstar Design"
+                                    class="sample-chip text-xs px-3 py-1.5 rounded-xl bg-[#f6f5f1] hover:bg-blue-50 hover:text-[#1d4ed8] border border-[#e6e4dd] text-[#161614] font-medium transition-colors">vCard Contact</button>
+                            <button type="button" data-prompt="WhatsApp support link to 14155550144 with message Hi team, I need help with my order"
+                                    class="sample-chip text-xs px-3 py-1.5 rounded-xl bg-[#f6f5f1] hover:bg-blue-50 hover:text-[#1d4ed8] border border-[#e6e4dd] text-[#161614] font-medium transition-colors">WhatsApp Support</button>
+                            <button type="button" data-prompt="Bank transfer IBAN PK36MEZN0001234567890123"
+                                    class="sample-chip text-xs px-3 py-1.5 rounded-xl bg-[#f6f5f1] hover:bg-blue-50 hover:text-[#1d4ed8] border border-[#e6e4dd] text-[#161614] font-medium transition-colors">IBAN Transfer</button>
+                            <button type="button" data-prompt="Portfolio website URL https://northstar.design/showcase"
+                                    class="sample-chip text-xs px-3 py-1.5 rounded-xl bg-[#f6f5f1] hover:bg-blue-50 hover:text-[#1d4ed8] border border-[#e6e4dd] text-[#161614] font-medium transition-colors">Portfolio URL</button>
+                        </div>
+                    </div>
+
+                    <div id="ai-note-card" class="mt-4 p-3.5 rounded-2xl bg-[#f6f5f1] border border-[#e6e4dd] text-xs text-[#161614]">
+                        <div class="font-bold text-[#161614] mb-0.5">AI Output Summary</div>
+                        <p id="ai-note-text" class="text-[#5c5c56] leading-relaxed">
+                            Enter a prompt or pick one of the five sample chips to generate a detected format, caption, suggested colors, and payload.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="studio-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-[#e6e4dd]">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-[#161614]">Fine-Tune Before Export</h2>
+                            <p class="text-xs text-[#5c5c56]">Adjust the payload, caption, or foreground/background colors directly</p>
+                        </div>
+                        <button type="button" id="ai-open-payload-tab-btn" class="text-xs font-semibold text-[#1d4ed8] hover:underline transition-colors">Open in Create Own</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ai-caption-input" class="block text-xs font-semibold text-[#161614] mb-1.5">Caption / Label</label>
+                            <input type="text" id="ai-caption-input" maxlength="80" placeholder="Optional caption below QR code"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd] focus:bg-white focus:border-[#1d4ed8] focus:outline-none text-sm text-[#161614]">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="ai-fg-picker" class="block text-xs font-semibold text-[#161614] mb-1.5">Foreground</label>
+                                <div class="flex items-center gap-2 p-2 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd]">
+                                    <input type="color" id="ai-fg-picker" value="#161614" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent shrink-0">
+                                    <span id="ai-fg-hex" class="text-[11px] font-mono font-semibold text-[#161614] truncate">#161614</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="ai-bg-picker" class="block text-xs font-semibold text-[#161614] mb-1.5">Background</label>
+                                <div class="flex items-center gap-2 p-2 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd]">
+                                    <input type="color" id="ai-bg-picker" value="#ffffff" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent shrink-0">
+                                    <span id="ai-bg-hex" class="text-[11px] font-mono font-semibold text-[#161614] truncate">#FFFFFF</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="ai-payload-editor" class="block text-xs font-semibold text-[#161614] mb-1.5">Payload</label>
+                        <textarea id="ai-payload-editor" rows="3"
+                                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#f6f5f1] border border-[#e6e4dd] focus:bg-white focus:border-[#1d4ed8] focus:outline-none font-mono text-xs text-[#161614] leading-relaxed"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 lg:sticky lg:top-24">
+                <div class="studio-card rounded-3xl p-5 sm:p-7 flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8] flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#1d4ed8]"></span>
+                            Live Preview
+                        </span>
+                        <span id="ai-matrix-pill" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#f6f5f1] border border-[#e6e4dd] text-[#5c5c56]">v1 • 21×21</span>
+                    </div>
+
+                    <div class="w-full max-w-[320px] rounded-2xl p-4 checker-surface border border-[#e6e4dd] flex flex-col items-center justify-center mb-5">
+                        <canvas id="ai-qr-canvas" class="max-w-full rounded-xl bg-white border border-[#e6e4dd]/70"></canvas>
+                    </div>
+
+                    <div class="w-full mb-5">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <button type="button" id="ai-raw-toggle" aria-expanded="true"
+                                    class="font-semibold text-[#161614] hover:text-[#1d4ed8] inline-flex items-center gap-1.5 transition-colors">
+                                <span>Raw Payload</span>
+                                <span id="ai-raw-caret" class="text-[10px] text-[#5c5c56]">▾</span>
+                            </button>
+                            <button type="button" id="ai-copy-btn" class="font-semibold text-[#1d4ed8] hover:underline transition-colors">Copy Payload</button>
+                        </div>
+                        <div id="ai-raw-drawer">
+                            <pre id="ai-raw-output" class="w-full p-3 rounded-xl bg-[#161614] text-[#f6f5f1] font-mono text-[11px] max-h-24 overflow-y-auto whitespace-pre-wrap break-all leading-relaxed"></pre>
+                        </div>
+                    </div>
+
+                    <div class="w-full grid grid-cols-2 gap-3">
+                        <button type="button" id="ai-download-png"
+                                class="py-3 px-4 rounded-xl bg-[#1d4ed8] hover:bg-blue-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-all">
+                            <span>Download PNG</span>
+                        </button>
+                        <button type="button" id="ai-download-svg"
+                                class="py-3 px-4 rounded-xl bg-[#ffffff] hover:bg-[#f6f5f1] text-[#161614] font-bold text-xs sm:text-sm border border-[#e6e4dd] flex items-center justify-center gap-2 active:scale-[0.99] transition-all">
+                            <span>Download SVG</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Linked Project Scripts in Dependency Order -->
+    <script src="./assets/ibans/iban-presets.js"></script>
+    <script src="./js/core/qr-encoder.js"></script>
+    <script src="./js/core/state.js"></script>
+    <script src="./js/starters/format-starters.js"></script>
+    <script src="./js/ai/intent-parser.js"></script>
+    <script src="./js/export/renderer.js"></script>
+    <script src="./js/export/exporter.js"></script>
+    <script src="./js/ui/theme.js"></script>
+    <script src="./js/ui/controller.js"></script>
+</body>
+</html>

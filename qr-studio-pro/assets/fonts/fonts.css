@@ -1,0 +1,24 @@
+/* Local & Web Font Declarations for QR Studio Pro */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* Drop custom .woff2 / .ttf font files in assets/fonts/ and register below */
+@font-face {
+  font-family: 'StudioSansLocal';
+  src: local('Inter'), local('Segoe UI'), url('./StudioSans-Regular.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'StudioMonoLocal';
+  src: local('JetBrains Mono'), local('Consolas'), url('./JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: 'StudioSansLocal', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'StudioMonoLocal', 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}

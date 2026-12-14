@@ -1,0 +1,41 @@
+{
+  "defaultCountry": "PK",
+  "presets": [
+    {
+      "id": "meezan-demo",
+      "label": "Meezan Bank (Sample IBAN)",
+      "bankName": "Meezan Bank Limited",
+      "iban": "PK36MEZN0001234567890123",
+      "beneficiary": "QR Studio Account",
+      "currency": "PKR",
+      "note": "Sample 24-character Pakistani IBAN format for testing QR payment payloads"
+    },
+    {
+      "id": "hbl-demo",
+      "label": "HBL (Sample IBAN)",
+      "bankName": "Habib Bank Limited",
+      "iban": "PK14HABB0000123456789012",
+      "beneficiary": "Studio Operations",
+      "currency": "PKR",
+      "note": "Sample HBL IBAN template"
+    },
+    {
+      "id": "mcb-demo",
+      "label": "MCB Bank (Sample IBAN)",
+      "bankName": "MCB Bank Limited",
+      "iban": "PK87MUCB0000987654321098",
+      "beneficiary": "Digital Services",
+      "currency": "PKR",
+      "note": "Sample MCB IBAN template"
+    },
+    {
+      "id": "sepa-demo",
+      "label": "EU SEPA (Sample IBAN)",
+      "bankName": "European Demo Bank",
+      "iban": "DE89370400440532013000",
+      "beneficiary": "Northstar Studio",
+      "currency": "EUR",
+      "note": "Sample 22-character DE IBAN format"
+    }
+  ]
+}
